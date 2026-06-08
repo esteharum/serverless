@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
+  RDSSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Techno RDS Subnet Group
+      DBSubnetGroupName: techno-rds-subnet-group
+      SubnetIds:
+        - !ImportValue techno-private-subnet-1
+        - !ImportValue techno-private-subnet-2
+
+  TechnoRDS:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: techno-rds-orders
+      DBInstanceClass: db.t3.micro
+      Engine: postgres
+      EngineVersion: "15.17"
+      MasterUsername: dbadmin
+      MasterUserPassword: TechnoCloud2026!
+      DBName: ordersdb
+      AllocatedStorage: 20
+      StorageType: gp3
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      DBSubnetGroupName: !Ref RDSSubnetGroup
+      VPCSecurityGroups:
+        - !ImportValue techno-sg-rds-id
+      BackupRetentionPeriod: 7
+      PreferredBackupWindow: "03:00-04:00"
+      DeletionProtection: true
+
+Outputs:
+  RDSEndpoint:
+    Value: !GetAtt TechnoRDS.Endpoint.Address
+    Export: {Name: techno-rds-endpoint}

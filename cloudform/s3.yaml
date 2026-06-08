@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
+  OrdersBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: techno-orders-adelya-26
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: OrdersLifecycle
+            Status: Enabled
+            Transitions:
+              - TransitionInDays: 30
+                StorageClass: INTELLIGENT_TIERING
+              - TransitionInDays: 120
+                StorageClass: GLACIER
+            ExpirationInDays: 365
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ['*']
+            AllowedMethods: [GET, PUT, POST]
+            AllowedHeaders: ['*']
+
+  LogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: techno-logs-adelya-2026
+      LifecycleConfiguration:
+        Rules:
+          - Id: LogsLifecycle
+            Status: Enabled
+            Transitions:
+              - TransitionInDays: 14
+                StorageClass: INTELLIGENT_TIERING
+            ExpirationInDays: 120
+
+Outputs:
+  OrdersBucketName:
+    Value: !Ref OrdersBucket
+    Export: {Name: techno-orders-bucket}
+  LogsBucketName:
+    Value: !Ref LogsBucket
+    Export: {Name: techno-logs-bucket}

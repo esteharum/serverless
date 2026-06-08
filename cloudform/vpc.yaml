@@ -1,0 +1,141 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Techno VPC Serverless
+
+Resources:
+
+  TechnoVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 35.10.0.0/18
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: techno-vpc-serverless
+
+  IPv6CidrBlock:
+    Type: AWS::EC2::VPCCidrBlock
+    Properties:
+      VpcId: !Ref TechnoVPC
+      AmazonProvidedIpv6CidrBlock: true
+
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{Key: Name, Value: techno-igw}]
+
+  AttachIGW:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref TechnoVPC
+      InternetGatewayId: !Ref InternetGateway
+
+
+  EgressOnlyIGW:
+    Type: AWS::EC2::EgressOnlyInternetGateway
+    Properties:
+      VpcId: !Ref TechnoVPC
+
+
+  PublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TechnoVPC
+      CidrBlock: 35.10.0.0/25
+      AvailabilityZone: us-east-1a
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: techno-subnet-public-1}]
+
+  PublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TechnoVPC
+      CidrBlock: 35.10.1.0/25
+      AvailabilityZone: us-east-1b
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: techno-subnet-public-2}]
+
+
+  PrivateSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TechnoVPC
+      CidrBlock: 35.10.11.0/25
+      AvailabilityZone: us-east-1a
+      Tags: [{Key: Name, Value: techno-subnet-private-1}]
+
+  PrivateSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TechnoVPC
+      CidrBlock: 35.10.12.0/25
+      AvailabilityZone: us-east-1b
+      Tags: [{Key: Name, Value: techno-subnet-private-2}]
+
+  NatEIP:
+    Type: AWS::EC2::EIP
+    Properties: {Domain: vpc}
+
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt NatEIP.AllocationId
+      SubnetId: !Ref PublicSubnet1
+      Tags: [{Key: Name, Value: techno-nat-gw}]
+
+  PublicRT:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref TechnoVPC
+      Tags: [{Key: Name, Value: techno-rt-public}]
+
+  PublicRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref PublicRT
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnet1RTAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnet1, RouteTableId: !Ref PublicRT}
+
+  PublicSubnet2RTAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnet2, RouteTableId: !Ref PublicRT}
+
+  PrivateRT:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref TechnoVPC
+      Tags: [{Key: Name, Value: techno-rt-private}]
+
+  PrivateRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref PrivateRT
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGateway
+
+  PrivateSubnet1RTAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnet1, RouteTableId: !Ref PrivateRT}
+
+  PrivateSubnet2RTAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnet2, RouteTableId: !Ref PrivateRT}
+
+Outputs:
+  VpcId:
+    Value: !Ref TechnoVPC
+    Export: {Name: techno-vpc-id}
+  PrivateSubnet1:
+    Value: !Ref PrivateSubnet1
+    Export: {Name: techno-private-subnet-1}
+  PrivateSubnet2:
+    Value: !Ref PrivateSubnet2
+    Export: {Name: techno-private-subnet-2}
+  PrivateRT:
+    Value: !Ref PrivateRT
+    Export: {Name: techno-private-rt}

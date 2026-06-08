@@ -1,0 +1,273 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
+
+  TechnoApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: techno-api-orders
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  RequestValidator:
+    Type: AWS::ApiGateway::RequestValidator
+    Properties:
+      RestApiId: !Ref TechnoApi
+      Name: techno-request-validator
+      ValidateRequestBody: true
+      ValidateRequestParameters: true
+
+
+  ResourceOrders:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !GetAtt TechnoApi.RootResourceId
+      PathPart: orders
+
+  ResourceOrdersId:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !Ref ResourceOrders
+      PathPart: "{id}"
+
+  ResourceStatus:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !GetAtt TechnoApi.RootResourceId
+      PathPart: status
+
+  ResourceStatusId:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !Ref ResourceStatus
+      PathPart: "{id}"
+
+  ResourceCustomers:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !GetAtt TechnoApi.RootResourceId
+      PathPart: customers
+
+  ResourceProducts:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !GetAtt TechnoApi.RootResourceId
+      PathPart: products
+
+  ResourceHealth:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ParentId: !GetAtt TechnoApi.RootResourceId
+      PathPart: health
+
+
+  PermissionOrderManagement:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: techno-lambda-order-management:live
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:us-east-1:${AWS::AccountId}:${TechnoApi}/*/*
+
+  PermissionHealthCheck:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: techno-lambda-health-check:live
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:us-east-1:${AWS::AccountId}:${TechnoApi}/*/*
+
+
+  MethodOrdersGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceOrders
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodOrdersPOST:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceOrders
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+
+  MethodOrdersIdGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceOrdersId
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodOrdersIdPUT:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceOrdersId
+      HttpMethod: PUT
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodOrdersIdDELETE:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceOrdersId
+      HttpMethod: DELETE
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodStatusIdGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceStatusId
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodCustomersGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceCustomers
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+  MethodProductsGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceProducts
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-order-management:live/invocations
+
+ 
+  MethodHealthGET:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TechnoApi
+      ResourceId: !Ref ResourceHealth
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref RequestValidator
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:${AWS::AccountId}:function:techno-lambda-health-check:live/invocations
+
+
+  ApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - MethodOrdersGET
+      - MethodOrdersPOST
+      - MethodOrdersIdGET
+      - MethodOrdersIdPUT
+      - MethodOrdersIdDELETE
+      - MethodStatusIdGET
+      - MethodCustomersGET
+      - MethodProductsGET
+      - MethodHealthGET
+    Properties:
+      RestApiId: !Ref TechnoApi
+
+  ApiStageProduction:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref TechnoApi
+      DeploymentId: !Ref ApiDeployment
+      StageName: production
+
+  TechnoApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: ApiStageProduction
+    Properties:
+      Name: techno-api-key
+      Enabled: true
+      StageKeys:
+        - RestApiId: !Ref TechnoApi
+          StageName: production
+
+  TechnoUsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    DependsOn: ApiStageProduction
+    Properties:
+      UsagePlanName: techno-usage-plan
+      ApiStages:
+        - ApiId: !Ref TechnoApi
+          Stage: production
+
+  UsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref TechnoApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref TechnoUsagePlan
+
+Outputs:
+  ApiEndpoint:
+    Value: !Sub https://${TechnoApi}.execute-api.us-east-1.amazonaws.com/production
+    Export:
+      Name: techno-api-endpoint
+  ApiId:
+    Value: !Ref TechnoApi
+    Export:
+      Name: techno-api-id

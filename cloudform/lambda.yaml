@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  LayerArn:
+    Type: String
+    Description: ARN techno-layer-dependencies
+  SecretArn:
+    Type: String
+    Description: ARN techno-secret-rds
+  StepFunctionsArn:
+    Type: String
+    Description: ARN Step Functions 
+  SNSTopicArn:
+    Type: String
+    Description: ARN of SNS topic
+  OrdersBucketName:
+    Type: String
+  LabRoleArn:
+    Type: String
+    Default: arn:aws:iam::166178776828:role/LabRole
+Resources:
+
+  LambdaOrderManagement:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-order-management
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 512
+      Timeout: 30
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+          STEP_FUNCTIONS_ARN: !Ref StepFunctionsArn
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+  LambdaProcessPayment:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-process-payment
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 512
+      Timeout: 30
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+  LambdaUpdateInventory:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-update-inventory
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 45
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+
+  LambdaSendNotification:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-send-notification
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 60
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref SNSTopicArn
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+
+  LambdaGenerateReport:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-generate-report
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 1024
+      Timeout: 120
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+          SNS_TOPIC_ARN: !Ref SNSTopicArn
+          ORDERS_BUCKET: !Ref OrdersBucketName
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+
+  LambdaInitDb:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-init-db
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 512
+      Timeout: 300
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
+
+
+  LambdaHealthCheck:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: techno-lambda-health-check
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 128
+      Timeout: 10
+      Layers: [!Ref LayerArn]
+      TracingConfig: {Mode: Active}
+      VpcConfig:
+        SecurityGroupIds: [!ImportValue techno-sg-lambda-id]
+        SubnetIds:
+          - !ImportValue techno-private-subnet-1
+          - !ImportValue techno-private-subnet-2
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref SecretArn
+          STEP_FUNCTIONS_ARN: !Ref StepFunctionsArn
+          ORDERS_BUCKET: !Ref OrdersBucketName
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}

@@ -1,0 +1,11 @@
+Resources:
+  MySNSTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: handi@seamolec.org
+      TopicName: "techno-sns-order-notifications"
+
+
+         

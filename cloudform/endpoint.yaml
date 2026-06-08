@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
+  S3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !ImportValue techno-vpc-id
+      ServiceName: com.amazonaws.us-east-1.s3
+      VpcEndpointType: Gateway
+      RouteTableIds:
+        - !ImportValue techno-private-rt
+      Tags: [{Key: Name, Value: techno-s3-endpoints}]
+
+  EventBridgeEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !ImportValue techno-vpc-id
+      ServiceName: com.amazonaws.us-east-1.events
+      VpcEndpointType: Interface
+      SubnetIds:
+        - !ImportValue techno-private-subnet-1
+        - !ImportValue techno-private-subnet-2
+      SecurityGroupIds:
+        - !ImportValue techno-sg-vpc-endpoint-id
+      PrivateDnsEnabled: true
+      Tags: [{Key: Name, Value: techno-eventbridge-endpoints}]
+
+  StepFunctionsEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !ImportValue techno-vpc-id
+      ServiceName: com.amazonaws.us-east-1.states
+      VpcEndpointType: Interface
+      SubnetIds:
+        - !ImportValue techno-private-subnet-1
+        - !ImportValue techno-private-subnet-2
+      SecurityGroupIds:
+        - !ImportValue techno-sg-vpc-endpoint-id
+      PrivateDnsEnabled: true
+      Tags: [{Key: Name, Value: techno-steps-endpoints}]
+
+  SNSEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !ImportValue techno-vpc-id
+      ServiceName: com.amazonaws.us-east-1.sns
+      VpcEndpointType: Interface
+      SubnetIds:
+        - !ImportValue techno-private-subnet-1
+        - !ImportValue techno-private-subnet-2
+      SecurityGroupIds:
+        - !ImportValue techno-sg-vpc-endpoint-id
+      PrivateDnsEnabled: true
+      Tags: [{Key: Name, Value: techno-sns-endpoints}]
+
+  SecretsManagerEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !ImportValue techno-vpc-id
+      ServiceName: com.amazonaws.us-east-1.secretsmanager
+      VpcEndpointType: Interface
+      SubnetIds:
+        - !ImportValue techno-private-subnet-1
+        - !ImportValue techno-private-subnet-2
+      SecurityGroupIds:
+        - !ImportValue techno-sg-vpc-endpoint-id
+      PrivateDnsEnabled: true
+      Tags: [{Key: Name, Value: techno-secretsmanager-endpoints}]

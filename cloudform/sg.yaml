@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'   
+
+Resources:
+  LambdaSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: techno-sg-lambda
+      GroupDescription: Security group for Lambda functions
+      VpcId: !ImportValue techno-vpc-id
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+      Tags: [{Key: Name, Value: techno-sg-lambda}]
+
+  RDSSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: techno-sg-rds
+      GroupDescription: Security group for RDS PostgreSQL
+      VpcId: !ImportValue techno-vpc-id
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref LambdaSG
+      Tags: [{Key: Name, Value: techno-sg-rds}]
+
+  VPCEndpointSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: techno-sg-vpc-endpoint
+      GroupDescription: Security group for VPC Endpoints
+      VpcId: !ImportValue techno-vpc-id
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 35.10.0.0/18
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 35.10.0.0/18
+      Tags: [{Key: Name, Value: techno-sg-vpc-endpoint}]
+
+Outputs:
+  LambdaSGId:
+    Value: !Ref LambdaSG
+    Export: {Name: techno-sg-lambda-id}
+  RDSSGId:
+    Value: !Ref RDSSG
+    Export: {Name: techno-sg-rds-id}
+  VPCEndpointSGId:
+    Value: !Ref VPCEndpointSG
+    Export: {Name: techno-sg-vpc-endpoint-id}
